@@ -1,0 +1,5 @@
+[settings]
+main = "main"
+
+[contracts.main]
+allocator = "leaking"

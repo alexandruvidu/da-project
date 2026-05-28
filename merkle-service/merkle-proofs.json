@@ -1,0 +1,29 @@
+{
+  "electionId": 1,
+  "addressCount": 4,
+  "root": "0ab17e06b2e1ca2883cdbbe7049905b4cb8d8e1cadd206b28be417c6e8eebdd4",
+  "addresses": [
+    "erd1qkehl0ugetun36yqc3pc7tkjwsatd2wwsachctc22fkxjzk3fw7s5xuf6g",
+    "erd1sd6cyzum3vue7d5a58kknzpfuqwt85upqhy8n2ucc2acadggpu7shyas6r",
+    "erd1vhd9x4xdjpfmd5708849ant4vpzrc85lyq2zkyra3qugnww7psqsqvgep9",
+    "erd1vyq004e67vjr5xy9ldc6gq9gg3awlv83rfc2tywwuft49www32rs52xn89"
+  ],
+  "proofs": {
+    "erd1qkehl0ugetun36yqc3pc7tkjwsatd2wwsachctc22fkxjzk3fw7s5xuf6g": [
+      "5a1037f4a318f94e9978bb9398919f61e4e6424d5a59e9d75509c19f3230ab4e",
+      "ca21550fee0ce7b575e4c335d08c367bde1bfc75bcfdbad9416d4ad50ae91b91"
+    ],
+    "erd1sd6cyzum3vue7d5a58kknzpfuqwt85upqhy8n2ucc2acadggpu7shyas6r": [
+      "11dc53183135a96f88124ecb2d53f1c47232158f5f6ab996c35f228744102201",
+      "ca21550fee0ce7b575e4c335d08c367bde1bfc75bcfdbad9416d4ad50ae91b91"
+    ],
+    "erd1vhd9x4xdjpfmd5708849ant4vpzrc85lyq2zkyra3qugnww7psqsqvgep9": [
+      "c081913e2cc9c168801d3a225c3511d325a9641aadb8d3df386f1941fa3d4993",
+      "1aa77a4c9e295b4cf48c371268e974c0c88f7e5aa0f48caaa5f1c488983a6e10"
+    ],
+    "erd1vyq004e67vjr5xy9ldc6gq9gg3awlv83rfc2tywwuft49www32rs52xn89": [
+      "d5ffa1c0dd33c8f145c6e046e4fb25c2e7f65067e205c65fc021929b972a2734",
+      "1aa77a4c9e295b4cf48c371268e974c0c88f7e5aa0f48caaa5f1c488983a6e10"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+[package]
+name = "voting-app"
+version = "0.0.0"
+edition = "2021"
+publish = false
+authors = ["you"]
+
+[lib]
+path = "src/voting_app.rs"
+
+[dependencies.multiversx-sc]
+version = "0.63.1"
+
+[dev-dependencies]
+num-bigint = "0.4"
+sha3 = "0.10"
+
+[dev-dependencies.multiversx-sc-scenario]
+version = "0.63.1"
+
+[workspace]
+members = [
+    ".",
+    "meta",
+]

@@ -1,0 +1,293 @@
+{
+    "buildInfo": {
+        "contractCrate": {
+            "name": "voting-app",
+            "version": "0.0.0"
+        },
+        "framework": {
+            "name": "multiversx-sc",
+            "version": "0.63.3"
+        }
+    },
+    "name": "VotingApp",
+    "constructor": {
+        "inputs": [],
+        "outputs": []
+    },
+    "upgradeConstructor": {
+        "inputs": [],
+        "outputs": []
+    },
+    "endpoints": [
+        {
+            "docs": [
+                "Create a commit-reveal election with Merkle eligibility.",
+                "",
+                "Only wallets whose address is in the Merkle tree may participate.",
+                "Nullifier = merkle leaf = keccak256(voter_address_bytes || election_id_8bytes)"
+            ],
+            "name": "createElection",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "name",
+                    "type": "bytes"
+                },
+                {
+                    "name": "start_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "commit_end_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "end_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "merkle_root",
+                    "type": "bytes"
+                },
+                {
+                    "name": "candidates",
+                    "type": "variadic<bytes>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u64"
+                }
+            ],
+            "allow_multiple_var_args": true
+        },
+        {
+            "docs": [
+                "Voter submits commitment = keccak256(candidate_utf8_bytes || salt_32bytes)",
+                "together with their Merkle membership proof.",
+                "",
+                "The contract computes the nullifier on-chain:",
+                "  nullifier = keccak256(voter_address_bytes || election_id_be8)",
+                "This is the same value used as the Merkle leaf, so the proof simultaneously",
+                "proves eligibility and the nullifier prevents double-commit."
+            ],
+            "name": "commitVote",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                },
+                {
+                    "name": "commitment",
+                    "type": "bytes"
+                },
+                {
+                    "name": "merkle_proof",
+                    "type": "variadic<bytes>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Voter reveals their choice and salt. The contract verifies",
+                "keccak256(candidate || salt) matches the stored commitment, then tallies the vote."
+            ],
+            "name": "revealVote",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                },
+                {
+                    "name": "candidate",
+                    "type": "bytes"
+                },
+                {
+                    "name": "salt",
+                    "type": "bytes"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "endElection",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "forceEndElection",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "getAllElections",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<ElectionInfo>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getElection",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "ElectionInfo"
+                }
+            ]
+        },
+        {
+            "name": "getElectionCandidates",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "variadic<bytes>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getElectionResults",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "variadic<tuple<bytes,u64>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "hasVoted",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                },
+                {
+                    "name": "voter",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "name": "hasCommitted",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "election_id",
+                    "type": "u64"
+                },
+                {
+                    "name": "voter",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "name": "isOrganizer",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        }
+    ],
+    "esdtAttributes": [],
+    "hasCallback": false,
+    "types": {
+        "ElectionInfo": {
+            "type": "struct",
+            "docs": [
+                "Election stored on-chain. Every election uses the commit-reveal scheme:",
+                "  start_time       → commit phase opens (voters submit blinded votes + merkle proof)",
+                "  commit_end_time  → reveal phase opens (voters expose choice + salt)",
+                "  end_time         → reveal phase closes; organizer can finalise"
+            ],
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "u64"
+                },
+                {
+                    "name": "name",
+                    "type": "bytes"
+                },
+                {
+                    "name": "start_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "commit_end_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "end_time",
+                    "type": "u64"
+                },
+                {
+                    "name": "is_finalized",
+                    "type": "bool"
+                },
+                {
+                    "name": "candidates",
+                    "type": "List<bytes>"
+                },
+                {
+                    "name": "merkle_root",
+                    "type": "bytes"
+                }
+            ]
+        }
+    }
+}
